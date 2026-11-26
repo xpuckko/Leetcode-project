@@ -15,7 +15,7 @@ SLUG_MAX_LENGTH = 50
 NAME_MAX_LENGTH = 100
 
 
-class CreateLanguage(SQLModel):
+class LanguageIn(SQLModel):
     slug: Annotated[
         str,
         StringConstraints(
@@ -31,7 +31,7 @@ class CreateLanguage(SQLModel):
     judge0_language_id: int = Field(gt=0)
     is_enabled: bool = True
 
-class Language(CreateLanguage, table=True):
+class Language(LanguageIn, table=True):
     slug: str = Field(primary_key=True)
     name: str = Field(unique=True, index=True)
     judge0_language_id: int = Field(unique=True, index=True)
@@ -84,7 +84,7 @@ def admin_list_languages(session: SessionDep) -> list[Language]:
     return session.exec(select(Language)).all()
 
 @router.post("/languages/", status_code=201, dependencies=[Depends(require_admin)])
-async def create_language(data: CreateLanguage, session: SessionDep) -> Language:
+async def create_language(data: LanguageIn, session: SessionDep) -> Language:
     if session.get(Language, data.slug):
         raise HTTPException(status_code=409, detail="Language slug already exists")
     ensure_unique(session, data.name, data.judge0_language_id)
