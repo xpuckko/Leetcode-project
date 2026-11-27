@@ -102,3 +102,4 @@ def delete_test_case(problem_id: UUID, test_case_id: UUID, session: SessionDep) 
     test_case = get_test_case_or_404(session, problem_id, test_case_id)
     session.delete(test_case)
     session.commit()
+

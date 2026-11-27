@@ -18,8 +18,8 @@ class Difficulty(str, Enum):
 class ProblemIn(SQLModel):
     title: str = Field(min_length=1, max_length=200)
     description: str
-    time_limit_sec: float = Field(gt=0, le=60)
-    memory_limit_kb: int = Field(gt=0)
+    time_limit_sec: float = Field(gt=0, le=15)
+    memory_limit_kb: int = Field(gt=0, le=512_000) #bounds by Judge0
     is_visible: bool = False
     difficulty: Difficulty
 
