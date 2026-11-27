@@ -9,10 +9,12 @@ from app import languages
 from app import test_case
 from app import submission
 from app import submission_result
+from app.user import seed_admin
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_tables()
+    seed_admin()
     yield
 
 app = FastAPI(lifespan=lifespan)
