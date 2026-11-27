@@ -1,66 +1,17 @@
 from uuid import UUID, uuid4
 
-import pytest
-from fastapi.testclient import TestClient
-from sqlmodel import SQLModel, Session, create_engine
-from sqlmodel.pool import StaticPool
+from sqlmodel import Session
 
 import user
-from database import get_session
-from main import app
-
-test_engine = create_engine(
-    "sqlite://",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+from helpers import (
+    client, test_engine, PASSWORD, NEW_PASSWORD,
+    create_user, auth_headers, make_admin,
 )
-
-def override_get_session():
-    with Session(test_engine) as session:
-        yield session
-
-client = TestClient(app)
-
-@pytest.fixture(autouse=True)
-def reset_db():
-    SQLModel.metadata.drop_all(test_engine)
-    SQLModel.metadata.create_all(test_engine)
-    app.dependency_overrides[get_session] = override_get_session
-    yield
-    app.dependency_overrides.pop(get_session, None)
-    SQLModel.metadata.drop_all(test_engine)
-
-PASSWORD = "supersecret12345"
-NEW_PASSWORD = "newsecret123456789"
 
 
 def get_password_hash(user_id: UUID) -> str:
     with Session(test_engine) as session:
         return session.get(user.UserModel, user_id).password_hash
-
-
-def create_user(username="ivan", email="ivan@example.com", password=PASSWORD):
-    r = client.post("/users/", json={
-        "username": username,
-        "email": email,
-        "password": password,
-    })
-    assert r.status_code == 201
-    return r.json()
-
-
-def auth_headers(username="ivan", password=PASSWORD):
-    r = client.post("/login", json={"username": username, "password": password})
-    assert r.status_code == 200
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
-
-def make_admin(user_id: str) -> None:
-    with Session(test_engine) as session:
-        db_user = session.get(user.UserModel, UUID(user_id))
-        db_user.role = user.Role.admin
-        session.add(db_user)
-        session.commit()
 
 
 def test_get_own_user_does_not_leak_password_hash():
@@ -228,3 +179,5 @@ def test_register_emails_differing_only_in_case_conflict():
         "password": PASSWORD,
     })
     assert r.status_code == 409
+
+    
