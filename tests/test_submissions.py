@@ -2,7 +2,7 @@
 
 from helpers import (
     client, create_user, auth_headers, admin_headers,
-    create_language, create_problem, create_submission,
+    create_language, create_problem, create_submission, create_test_case
 )
 from app.submission import MAX_SOURCE_CODE_LENGTH, MAX_PAGE_SIZE
 
@@ -12,7 +12,11 @@ def setup_problem(admin_h, is_visible=True):
     assert r.status_code == 201, r.text
     r = create_problem(admin_h, is_visible=is_visible)
     assert r.status_code == 201, r.text
-    return r.json()["id"]
+
+    problem_id = r.json()["id"]
+
+    create_test_case(admin_h, problem_id)
+    return problem_id
 
 
 def test_create_submission_as_regular_user():
@@ -106,6 +110,7 @@ def test_list_submissions_filter_by_problem():
     h = admin_headers()
     first = setup_problem(h)
     second = create_problem(h, title="Other").json()["id"]
+    create_test_case(h, second)
     create_submission(h, first, source_code="a")
     create_submission(h, second, source_code="b")
 

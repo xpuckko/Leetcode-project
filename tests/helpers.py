@@ -1,5 +1,4 @@
-﻿
-import os
+﻿import os
 from uuid import UUID
 
 from dotenv import load_dotenv

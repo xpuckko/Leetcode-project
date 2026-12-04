@@ -30,7 +30,16 @@ def setup_submission(admin_h, submitter_h=None):
 
     r = create_submission(submitter_h or admin_h, problem_id)
     assert r.status_code == 201, r.text
-    return problem_id, test_case_id, r.json()["id"]
+
+    submission_id = r.json()["id"]
+
+    rows = client.get(f"/admin/submissions/{submission_id}/results/", headers=admin_h).json()
+    for row in rows:
+        assert client.delete(
+            f"/submissions/{submission_id}/results/{row['id']}", headers=admin_h
+        ).status_code == 204
+
+    return problem_id, test_case_id, submission_id
 
 
 def test_create_result_as_admin():

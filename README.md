@@ -188,4 +188,4 @@ A result is the outcome of running a submission against one test case. Status va
 
 - **Judge0 integration not implemented.** Submissions are saved but not executed, and results are currently only created through the admin endpoints.
 - No database migrations: after changing a model, delete `leetcode.db` so the tables are recreated
-- Planned: background judging, mapping Judge0 statuses to result statuses
+- Planned: judging, mapping Judge0 statuses to result statuses

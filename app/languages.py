@@ -50,10 +50,10 @@ class PublicLanguage(SQLModel):
 def ensure_unique(session: SessionDep,name: str | None, judge0_language_id: int | None, exclude_slug: str | None = None) -> None:
     if name is not None:
         query = select(Language).where(func.lower(Language.name)==name.lower())
-    if exclude_slug is not None:
-        query = query.where(Language.slug != exclude_slug)
-    if session.exec(query).first():
-        raise HTTPException(status_code=409, detail="Language name already exists")
+        if exclude_slug is not None:
+            query = query.where(Language.slug != exclude_slug)
+        if session.exec(query).first():
+            raise HTTPException(status_code=409, detail="Language name already exists")
 
     if judge0_language_id is not None:
         query = select(Language).where(Language.judge0_language_id == judge0_language_id)

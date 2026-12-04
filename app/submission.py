@@ -1,13 +1,14 @@
 ﻿from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi import APIRouter, HTTPException, Depends, Query, BackgroundTasks
 from sqlmodel import SQLModel, Field, select
 
 from app.database import SessionDep
 from app.user import get_current_user, ensure_self_or_admin, UserModel, Role
 from app.languages import get_enabled_language
 from app.problems import Problem
+from app.test_case import TestCase
 
 router = APIRouter()
 
@@ -48,6 +49,7 @@ def get_submission_or_404(session: SessionDep, submission_id: UUID, current_user
 def create_submission(
     data: SubmissionIn,
     session: SessionDep,
+    background_tasks: BackgroundTasks,
     current_user: UserModel = Depends(get_current_user),
 ) -> Submission:
     problem = session.get(Problem, data.problem_id)
@@ -55,11 +57,21 @@ def create_submission(
         raise HTTPException(status_code=404, detail="Problem not found")
     get_enabled_language(session, data.language_slug)
 
+    test_case_ids = session.exec(select(TestCase.id).where(TestCase.problem_id==data.problem_id)).all()
+
+    if not test_case_ids:
+        raise HTTPException(status_code=409, detail="Problem has no test cases")
+
+    #Fixes circular importing problem
+    from app.judging import add_pending_results, judge_submission
+
     submission = Submission(**data.model_dump(), user_id=current_user.id)
     session.add(submission)
+    add_pending_results(session, submission.id, test_case_ids)
     session.commit()
     session.refresh(submission)
-    # TODO: send to Judge0 and fill in SubmissionResult rows
+
+    background_tasks.add_task(judge_submission, submission.id)
     return submission
 
 
