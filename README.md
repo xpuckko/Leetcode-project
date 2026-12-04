@@ -2,7 +2,6 @@
 
 A FastAPI backend for an online coding judge. Users register, log in, browse programming problems and submit solutions. Admins manage problems, test cases and the supported languages. Running submissions through Judge0 is planned but not implemented yet.
 
-> Work in progress: submissions are stored but not judged yet (see [Known limitations](#known-limitations--todo)).
 
 ## Features
 
@@ -186,6 +185,5 @@ A result is the outcome of running a submission against one test case. Status va
 
 ## Known limitations / TODO
 
-- **Judge0 integration not implemented.** Submissions are saved but not executed, and results are currently only created through the admin endpoints.
 - No database migrations: after changing a model, delete `leetcode.db` so the tables are recreated
-- Planned: judging, mapping Judge0 statuses to result statuses
+
