@@ -4,6 +4,8 @@ import time
 from uuid import UUID
 
 import httpx
+import json
+import logging
 from dotenv import load_dotenv
 from sqlmodel import Session, select
 
@@ -33,6 +35,9 @@ BASE_TIMEOUT_SEC = 30
 # 13 internal error, 14 exec format error.
 STILL_RUNNING = (1, 2)
 
+MAX_ERROR_LENGTH = 500
+
+logger = logging.getLogger(__name__)
 
 def map_status(status_id: int) -> ResultStatus:
     if status_id == 3:
@@ -46,6 +51,25 @@ def map_status(status_id: int) -> ResultStatus:
     if 7 <= status_id <= 12:
         return ResultStatus.runtime_error
     return ResultStatus.internal_error
+
+def _describe_judge_error(e: Exception, batch_no: int | None = None, total_batches: int | None = None) -> str:
+    where = f" (batch {batch_no}/{total_batches})" if batch_no is not None else ""
+
+    if isinstance(e, httpx.TimeoutException):
+        msg = f"Judge0 timed out{where}: {type(e).__name__}. The judge may be overloaded; try again."
+    elif isinstance(e, httpx.ConnectError):
+        msg = f"Could not connect to Judge0{where}. The judge service may be down."
+    elif isinstance(e, httpx.HTTPStatusError):
+        body = e.response.text[:200].replace("\n", " ")
+        msg = f"Judge0 returned HTTP {e.response.status_code}{where}: {body}"
+    elif isinstance(e, httpx.RequestError):
+        msg = f"Network error talking to Judge0{where}: {type(e).__name__}: {e}"
+    elif isinstance(e, (json.JSONDecodeError, KeyError, TypeError)):
+        msg = f"Unexpected response format from Judge0{where}: {type(e).__name__}: {e}"
+    else:
+        msg = f"Internal judge failure{where}: {type(e).__name__}: {e}"
+
+    return msg[:MAX_ERROR_LEN]
 
 
 def _b64(text: str) -> str:
@@ -81,9 +105,13 @@ def judge_submission(submission_id: UUID) -> None:
             for tc in session.exec(select(TestCase).where(TestCase.problem_id == submission.problem_id))
         }
 
+        batch_no = None
+        total_batches = (len(results) + BATCH_SIZE - 1) // BATCH_SIZE
+
         try:
             with httpx.Client(base_url=JUDGE0_URL, headers=HEADERS, timeout=BASE_TIMEOUT_SEC) as client:
                 for i in range(0, len(results), BATCH_SIZE):
+                    batch_no = i // BATCH_SIZE + 1
                     batch = results[i:i + BATCH_SIZE]
                     compile_error = _judge_batch(client, session, submission, language, problem, batch, test_cases)
                     if compile_error is not None:
@@ -94,18 +122,27 @@ def judge_submission(submission_id: UUID) -> None:
                         session.commit()
                         break
         except Exception as e:
-            session.rollback()
-            still_pending = session.exec(
-                select(SubmissionResult).where(
-                    SubmissionResult.submission_id == submission_id,
-                    SubmissionResult.status == ResultStatus.pending,
-                )
-            ).all()
-            for r in still_pending:
-                r.status = ResultStatus.internal_error
-                r.error_message = f"Judge failure: {type(e).__name__}"
-                session.add(r)
-            session.commit()
+            logger.exception(
+                "Judging failed for submission %s at batch %s/%s",
+                submission_id, batch_no, total_batches,
+            )
+            try:
+                session.rollback()
+                error_message = _describe_judge_error(e, batch_no, total_batches)
+
+                still_pending = session.exec(
+                    select(SubmissionResult).where(
+                        SubmissionResult.submission_id == submission_id,
+                        SubmissionResult.status == ResultStatus.pending,
+                    ) 
+                ).all()
+                for r in still_pending:
+                    r.status = ResultStatus.internal_error
+                    r.error_message = error_message
+                    session.add(r)
+                session.commit()
+            except Exception:
+                logger.exception("Could not record failure for submission %s", submission_id)
 
 
 def _judge_batch(client, session, submission, language, problem, results, test_cases) -> str | None:
@@ -150,7 +187,8 @@ def _judge_batch(client, session, submission, language, problem, results, test_c
                 continue
             r = by_token[item["token"]]
             r.status = map_status(status_id)
-            r.runtime_ms = int(float(item["time"]) * 1000) if item.get("time") else None
+            t = item.get("time")
+            r.runtime_ms =round(float(t) * 1000) if t is not None else None
             r.memory_kb = item.get("memory")
             r.output = _unb64(item.get("stdout"))
             r.error_message = (
