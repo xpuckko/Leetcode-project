@@ -35,7 +35,7 @@ BASE_TIMEOUT_SEC = 30
 # 13 internal error, 14 exec format error.
 STILL_RUNNING = (1, 2)
 
-MAX_ERROR_LENGTH = 500
+MAX_ERROR_LEN = 500
 
 logger = logging.getLogger(__name__)
 
