@@ -11,6 +11,12 @@ export async function api(path, options = {}) {
     },
   });
 
+  if (res.status === 401 && token) {
+    localStorage.removeItem("token");
+    window.dispatchEvent(new Event("auth-expired"));
+    throw new Error("Session expired. Please log in again.");
+  }
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(typeof err.detail === "string" ? err.detail : "Invalid input");

@@ -1,0 +1,29 @@
+.problems-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.problems-table th,
+.problems-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.problems-table tbody tr {
+  cursor: pointer;
+}
+
+.problems-table tbody tr:hover {
+  background: var(--accent-bg);
+}
+
+.problems-table a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.difficulty { text-transform: capitalize; font-weight: 500; }
+.difficulty-easy   { color: #16a34a; }
+.difficulty-medium { color: #d97706; }
+.difficulty-hard   { color: #dc2626; }
