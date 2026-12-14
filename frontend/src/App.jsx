@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./Login";
+import Register from "./Register";
 import Problems from "./Problems";
 import Problem from "./Problem";
 
@@ -18,7 +19,14 @@ export default function App() {
     setLoggedIn(false);
   }
 
-  if (!loggedIn) return <Login onLogin={() => setLoggedIn(true)} />;
+  if (!loggedIn) {
+    return (
+      <Routes>
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Login onLogin={() => setLoggedIn(true)} />} />
+      </Routes>
+    );
+  }
 
   return (
     <>

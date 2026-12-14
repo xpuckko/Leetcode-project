@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "./api";
 
 export default function Login({ onLogin }) {
@@ -27,7 +28,9 @@ export default function Login({ onLogin }) {
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
       <button type="submit">Log in</button>
       {error && <p style={{ color: "red" }}>{error}</p>}
+      <p>
+        No account? <Link to="/register">Register</Link>
+      </p>
     </form>
   );
 }
-
