@@ -8,7 +8,8 @@ from app.main import app
 
 
 @pytest.fixture(autouse=True)
-def reset_db():
+def reset_db(monkeypatch):
+    monkeypatch.setattr("app.judging.judge_submission", lambda submission_id: None)
     SQLModel.metadata.drop_all(test_engine)
     SQLModel.metadata.create_all(test_engine)
     app.dependency_overrides[get_session] = override_get_session

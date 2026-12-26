@@ -20,7 +20,7 @@ load_dotenv()
 
 JUDGE0_URL = os.environ.get("JUDGE0_URL", "http://localhost:2358")
 JUDGE0_AUTH_TOKEN = os.environ.get("JUDGE0_AUTH_TOKEN")
-HEADERS = {"X-Auth-Token": JUDGE0_AUTH_TOKEN}
+HEADERS = {"X-Auth-Token": JUDGE0_AUTH_TOKEN} if JUDGE0_AUTH_TOKEN else {}
 
 # Judge0's default MAX_SUBMISSION_BATCH_SIZE is 20.
 BATCH_SIZE = 20
