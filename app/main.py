@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
     seed_admin()
     yield
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(title="Verdict API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

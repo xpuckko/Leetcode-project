@@ -32,7 +32,7 @@ export default function App() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="topbar-name">Online Judge</Link>
+        <Link to="/" className="topbar-name">Verdict</Link>
         <button onClick={logout}>Log out</button>
       </header>
       <Routes>

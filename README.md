@@ -1,4 +1,4 @@
-# Online Judge API
+# Verdict
 
 A FastAPI backend for an online coding judge. Users register, log in, browse programming problems and submit solutions. Admins manage problems, test cases and the supported languages. Running submissions through Judge0 is planned but not implemented yet.
 
