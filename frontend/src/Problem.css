@@ -1,0 +1,24 @@
+.problem-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 24px;
+  text-align: left;
+}
+
+.problem-page > div {
+  min-width: 0;
+}
+
+.problem-page pre {
+  background: var(--code-bg);
+  padding: 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+@media (max-width: 800px) {
+  .problem-page {
+    grid-template-columns: 1fr;
+  }
+}

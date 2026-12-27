@@ -1,17 +1,49 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import CodeMirror from "@uiw/react-codemirror";
+import { python } from "@codemirror/lang-python";
 import { api } from "./api";
+import "./Problem.css";
 
 export default function Problem() {
   const { id } = useParams();
   const [problem, setProblem] = useState(null);
   const [error, setError] = useState("");
+  const [examples, setExamples] = useState([]);
+  const [languages, setLanguages] = useState([]);
+  const [language, setLanguage] = useState("");
+  const [code, setCode] = useState("");
+  const [submission, setSubmission] = useState(null)
 
   useEffect(() => {
     api(`/problems/${id}`)
       .then(setProblem)
       .catch((err) => setError(err.message));
+    
+    api(`/problems/${id}/test-cases/`)
+      .then(setExamples)
+      .catch((err)=> setError(err.message));
+
+    api("/languages/")
+      .then(setLanguages)
+      .catch((err) => setError(err.message));
   }, [id]);
+
+  async function handleSubmit(){
+    try{
+      const data = await api ("/submissions/", {
+        method: "POST",
+        body: JSON.stringify({
+          problem_id: id,
+          language_slug: language,
+          source_code: code
+        }),
+      });
+      setSubmission(data);
+    } catch(err){
+      alert(err.message);
+    }
+  }
 
   if (error) {
     return (
@@ -27,14 +59,47 @@ export default function Problem() {
   return (
     <>
       <Link to="/">Back to problems</Link>
-      <h1>{problem.title}</h1>
-      <p>Difficulty: {problem.difficulty}</p>
-      <p>
-        Time limit: {problem.time_limit_sec}s · Memory limit:{" "}
-        {Math.round(problem.memory_limit_kb / 1024)} MB
-      </p>
-      <p>{problem.description}</p>
+      <div className="problem-page">
+        <div>
+          <h1>{problem.title}</h1>
+          <p>Difficulty: {problem.difficulty}</p>
+          <p>
+            Time limit: {problem.time_limit_sec}s · Memory limit:{" "}
+            {Math.round(problem.memory_limit_kb / 1024)} MB
+          </p>
+          <p>{problem.description}</p>
+          {examples.map((ex, i) => (
+            <div key={ex.id}>
+              <h3>Example {i + 1}</h3>
+              <p>Input:</p>
+              <pre>{ex.input}</pre>
+              <p>Expected output:</p>
+              <pre>{ex.expected_output}</pre>
+            </div>
+          ))}
+        </div>
+        <div>
+          <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <option value="">Choose a language</option>
+            {languages.map((l) => (
+              <option key={l.slug} value={l.slug}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+          <CodeMirror
+            value={code}
+            height="400px"
+            theme="dark"
+            extensions={[python()]}
+            onChange={(value) => setCode(value)}
+          />
+          <button onClick={handleSubmit} disabled={!language || !code}>
+            Submit
+          </button>
+          {submission && <p>Submitted!</p>}
+        </div>
+      </div>
     </>
   );
 }
-
