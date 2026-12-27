@@ -14,6 +14,7 @@ export default function Problem() {
   const [language, setLanguage] = useState("");
   const [code, setCode] = useState("");
   const [submission, setSubmission] = useState(null)
+  const [results, setResults] = useState([])
 
   useEffect(() => {
     api(`/problems/${id}`)
@@ -29,6 +30,31 @@ export default function Problem() {
       .catch((err) => setError(err.message));
   }, [id]);
 
+  useEffect(() => {
+    if (!submission) return;
+    let timer;
+    let stopped = false;
+
+    async function check() {
+      try {
+        const data = await api(`/submissions/${submission.id}/results/`);
+        if (stopped) return;
+        setResults(data);
+        if (data.some((r) => r. status === "pending")){
+          timer = setTimeout(check,1000);
+        }
+      } catch(err) {
+        if (!stopped) alert(err.message);
+      }
+    }
+
+    check();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [submission]);
+
   async function handleSubmit(){
     try{
       const data = await api ("/submissions/", {
@@ -39,6 +65,7 @@ export default function Problem() {
           source_code: code
         }),
       });
+      setResults([]);
       setSubmission(data);
     } catch(err){
       alert(err.message);
@@ -97,9 +124,15 @@ export default function Problem() {
           <button onClick={handleSubmit} disabled={!language || !code}>
             Submit
           </button>
-          {submission && <p>Submitted!</p>}
+          {results.map((r, i) => (
+            <div key={r.test_case_id}>
+              <p>Test {i + 1}: {r.status}</p>
+              {r.error_message && <pre>{r.error_message}</pre>}
+            </div>
+          ))}
         </div>
       </div>
     </>
   );
 }
+
