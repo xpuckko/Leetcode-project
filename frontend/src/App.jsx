@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link } from "react-router-dom";
 import Login from "./Login";
 import Register from "./Register";
 import Problems from "./Problems";
 import Problem from "./Problem";
+import "./App.css";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
@@ -30,7 +31,10 @@ export default function App() {
 
   return (
     <>
-      <button onClick={logout}>Log out</button>
+      <header className="topbar">
+        <Link to="/" className="topbar-name">Online Judge</Link>
+        <button onClick={logout}>Log out</button>
+      </header>
       <Routes>
         <Route path="/" element={<Problems />} />
         <Route path="/problems/:id" element={<Problem />} />
