@@ -87,10 +87,10 @@ export default function Problem() {
     <>
       <Link to="/">Back to problems</Link>
       <div className="problem-page">
-        <div>
+        <div className="panel">
           <h1>{problem.title}</h1>
-          <p>Difficulty: {problem.difficulty}</p>
-          <p>
+          <p className={`difficulty difficulty-${problem.difficulty}`}>{problem.difficulty}</p>
+          <p className="limits">
             Time limit: {problem.time_limit_sec}s · Memory limit:{" "}
             {Math.round(problem.memory_limit_kb / 1024)} MB
           </p>
@@ -105,15 +105,20 @@ export default function Problem() {
             </div>
           ))}
         </div>
-        <div>
-          <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="">Choose a language</option>
-            {languages.map((l) => (
-              <option key={l.slug} value={l.slug}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+        <div className="panel">
+          <div className="toolbar">
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="">Choose a language</option>
+              {languages.map((l) => (
+                <option key={l.slug} value={l.slug}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+            <button onClick={handleSubmit} disabled={!language || !code}>
+              Submit
+            </button>
+          </div>
           <CodeMirror
             value={code}
             height="400px"
@@ -121,12 +126,9 @@ export default function Problem() {
             extensions={[python()]}
             onChange={(value) => setCode(value)}
           />
-          <button onClick={handleSubmit} disabled={!language || !code}>
-            Submit
-          </button>
           {results.map((r, i) => (
-            <div key={r.test_case_id}>
-              <p>Test {i + 1}: {r.status}</p>
+            <div key={r.test_case_id} className={`result result-${r.status}`}>
+              <p>Test {i + 1}: {r.status.replaceAll("_", " ")}</p>
               {r.error_message && <pre>{r.error_message}</pre>}
             </div>
           ))}
