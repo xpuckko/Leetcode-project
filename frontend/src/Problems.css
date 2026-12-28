@@ -27,3 +27,9 @@
 .difficulty-easy   { color: #16a34a; }
 .difficulty-medium { color: #d97706; }
 .difficulty-hard   { color: #dc2626; }
+
+.problems-table th:first-child,
+.problems-table td:first-child {
+  width: 60px;
+}
+
