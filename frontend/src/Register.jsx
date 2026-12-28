@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "./api";
+import "./Auth.css";
 
 export default function Register() {
   const [username, setUsername] = useState("");
@@ -25,15 +26,16 @@ export default function Register() {
 
   if (done) {
     return (
-      <>
+      <div className="auth-card">
         <p>Account created!</p>
         <Link to="/">Log in</Link>
-      </>
+      </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="auth-card" onSubmit={handleSubmit}>
+      <p className="auth-name">Verdict</p>
       <h1>Register</h1>
       <input
         value={username}
@@ -60,7 +62,7 @@ export default function Register() {
         required
       />
       <button type="submit">Register</button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p className="auth-error">{error}</p>}
       <p>
         Already have an account? <Link to="/">Log in</Link>
       </p>
