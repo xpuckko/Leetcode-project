@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 600px;
   padding: 20px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -24,4 +23,16 @@
   color: var(--text-h);
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.admin-list {
+  list-style: none;
+  padding: 0;
+}
+
+.admin-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
 }
