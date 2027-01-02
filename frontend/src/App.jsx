@@ -7,6 +7,7 @@ import Problem from "./Problem";
 import "./App.css";
 import Admin from "./Admin";
 import { api } from "./api";
+import AdminProblem from "./AdminProblem"
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
@@ -31,6 +32,12 @@ export default function App() {
     setUser(null);
   }
 
+  function adminOnly(page) {
+  if (!user) return <p>Loading...</p>;
+  if (user.role !== "admin") return <Navigate to="/" replace />;
+  return page;
+ }
+
   if (!loggedIn) {
     return (
       <Routes>
@@ -52,14 +59,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Problems />} />
         <Route path="/problems/:id" element={<Problem />} />
-        <Route
-         path="/admin"
-         element={
-          !user ? <p>Loading...</p>
-          : user.role === "admin" ? <Admin />
-          : <Navigate to="/" replace />
-         }
-         />
+        <Route path="/admin" element={adminOnly(<Admin />)} />
+        <Route path="/admin/problems/:id" element={adminOnly(<AdminProblem />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
